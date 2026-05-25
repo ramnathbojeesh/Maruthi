@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maruti Suzuki · Brand intelligence · Meltwater Mira</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    /* Meltwater May 2026 brand */
+    --mw-teal:        #28BBBB;
+    --mw-teal-medium: #00A7A5;
+    --mw-teal-dark:   #1C7070;
+    --mw-teal-t1:     #A3DFDF;
+    --mw-teal-t2:     #C0EBEB;
+    --mw-teal-t3:     #E1EFF0;
+    --mw-gray:        #F0F4F4;
+    --mw-black:       #1A1A1A;
+    --mw-white:       #FFFFFF;
+    --mw-orange:      #FF6221;
+    --mw-orange-mid:  #FFDDCC;
+    --mw-orange-lt:   #FFEFEA;
+
+    /* Layout vars mapped to brand */
+    --bg: var(--mw-gray);
+    --bg2: var(--mw-teal-t3);
+    --bg3: var(--mw-teal-t2);
+    --surface: var(--mw-white);
+    --border: rgba(28, 112, 112, 0.12);
+    --border2: rgba(28, 112, 112, 0.25);
+    --text: var(--mw-black);
+    --text2: var(--mw-teal-dark);
+    --text3: #7FA3A3;
+
+    --accent:  var(--mw-teal);
+    --accent2: var(--mw-orange);
+    --tata:    var(--mw-teal-dark);
+    --maruti:  var(--mw-teal);
+
+    /* Semantic — restrained: teal positive, orange family for warning/critical */
+    --green: var(--mw-teal-medium);
+    --amber: var(--mw-orange);
+    --red:   #C13F11;
+
+    /* Mira AI — use dark teal to stay on-brand */
+    --mira: var(--mw-teal-dark);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    letter-spacing: -0.005em;
+  }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border2);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 56px;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .mw-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-right: 1px solid var(--border2);
+    padding-right: 14px;
+    height: 28px;
+  }
+  .mw-eyecon {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--mw-teal);
+    position: relative;
+    display: inline-block;
+  }
+  .mw-eyecon::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    background: var(--mw-white);
+    border-radius: 50%;
+  }
+  .mw-eyecon::before {
+    content: '';
+    position: absolute;
+    width: 6px; height: 6px;
+    background: var(--mw-teal-dark);
+    border-radius: 50%;
+    top: 8px; left: 8px;
+    z-index: 2;
+  }
+  .mw-wordmark {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--mw-black);
+    letter-spacing: -0.02em;
+  }
+  .nav-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .nav-links {
+    display: flex;
+    gap: 0;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-decoration: none;
+    padding: 0 14px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--mw-teal-dark);
+    border-bottom-color: var(--mw-teal);
+  }
+  .live-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--mw-teal-t3);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: var(--mw-teal-dark);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--mw-teal);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 32px 0;
+  }
+  .hero-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--mw-teal-dark);
+    margin-bottom: 8px;
+  }
+  .hero-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    max-width: 720px;
+    margin-bottom: 14px;
+  }
+  .hero-desc {
+    font-size: 13px;
+    color: var(--text2);
+    max-width: 720px;
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
+  .hero-kpis {
+    display: flex;
+    gap: 0;
+    border-top: 1px solid var(--border);
+    margin: 0 -32px;
+  }
+  .hkpi {
+    padding: 16px 24px;
+    border-right: 1px solid var(--border);
+    border-top: 3px solid var(--mw-teal);
+    flex: 1;
+    min-width: 0;
+  }
+  .hkpi:last-child { border-right: none; }
+  .hkpi.kpi-warn { border-top-color: var(--mw-orange); }
+  .hkpi.kpi-neg  { border-top-color: var(--red); }
+  .hkpi-val {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .hkpi-val.neg { color: var(--red); }
+  .hkpi-val.pos { color: var(--mw-teal-dark); }
+  .hkpi-val.warn { color: var(--mw-orange); }
+  .hkpi-lbl {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* ── ALERT BAR ── */
+  .alert-bar {
+    background: var(--mw-orange-lt);
+    border-bottom: 1px solid var(--mw-orange-mid);
+    padding: 10px 32px;
+    font-size: 12px;
+    color: #8a3309;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .alert-bar strong { font-weight: 600; color: var(--mw-orange); }
+
+  /* ── MAIN LAYOUT ── */
+  main { padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+  section { margin-bottom: 48px; scroll-margin-top: 72px; }
+  .sec-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--mw-teal-dark);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sec-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .sec-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: -0.02em;
+  }
+  .sec-sub {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 20px;
+  }
+
+  /* ── GRID HELPERS ── */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 900px) {
+    .g2, .g3, .g4 { grid-template-columns: 1fr; }
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 14px;
+    letter-spacing: -0.005em;
+  }
+
+  /* ── MIRA PANEL ── */
+  .mira-panel {
+    background: var(--mw-teal-t3);
+    border: 1px solid var(--mw-teal-t1);
+    border-left: 3px solid var(--mw-teal);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .mira-header {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--mw-teal-dark);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mira-query {
+    font-size: 12px;
+    color: var(--mw-teal-dark);
+    font-style: italic;
+    padding: 8px 12px;
+    background: var(--mw-white);
+    border-left: 3px solid var(--mw-teal);
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 10px;
+  }
+  .mira-response {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .mira-cite {
+    font-size: 10px;
+    color: var(--mw-teal-dark);
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .mira-tag {
+    display: inline-block;
+    background: var(--mw-white);
+    color: var(--mw-teal-dark);
+    border: 1px solid var(--mw-teal-t1);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-right: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── METRIC CARDS ── */
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px; }
+  .metric {
+    background: var(--surface);
+    padding: 16px;
+  }
+  .metric-lbl { font-size: 11px; color: var(--text2); margin-bottom: 4px; font-weight: 500; }
+  .metric-val { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.1; letter-spacing: -0.02em; }
+  .metric-sub { font-size: 11px; margin-top: 3px; }
+  .up { color: var(--mw-teal-medium); }
+  .dn { color: var(--red); }
+  .wa { color: var(--mw-orange); }
+
+  /* ── SIGNAL ROWS ── */
+  .signal { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .signal:last-child { border-bottom: none; padding-bottom: 0; }
+  .sig-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .sd-red { background: var(--red); }
+  .sd-amber { background: var(--mw-orange); }
+  .sd-green { background: var(--mw-teal-medium); }
+  .sig-body { flex: 1; }
+  .sig-text { font-size: 12px; color: var(--text); line-height: 1.45; }
+  .sig-meta { font-size: 10px; color: var(--text2); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+  .brand-tag { font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 600; margin-right: 4px; }
+  .bt-corp { background: var(--mw-teal-t3); color: var(--mw-teal-dark); }
+  .bt-swift { background: var(--mw-teal-t2); color: var(--mw-teal-dark); }
+  .bt-dzire { background: var(--mw-teal-t3); color: var(--mw-teal-dark); }
+  .bt-fronx { background: var(--mw-orange-lt); color: var(--mw-orange); }
+  .bt-baleno { background: var(--mw-gray); color: var(--mw-teal-dark); }
+  .bt-ev { background: var(--mw-orange-mid); color: #8a3309; }
+  .bt-tata { background: var(--mw-teal-t2); color: var(--mw-teal-dark); }
+
+  /* ── BAR CHARTS ── */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+  .bar-lbl { width: 88px; color: var(--text2); text-align: right; flex-shrink: 0; font-size: 11px; }
+  .bar-track { flex: 1; background: var(--mw-gray); border-radius: 2px; height: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; }
+  .bar-val { width: 44px; color: var(--text); font-weight: 600; flex-shrink: 0; font-variant-numeric: tabular-nums; font-size: 11px; }
+
+  /* ── VELOCITY CHART ── */
+  .chart-wrap { position: relative; width: 100%; }
+  .ch200 { height: 200px; }
+  .ch180 { height: 180px; }
+  .ch160 { height: 160px; }
+  .chart-note {
+    font-size: 11px;
+    color: var(--text2);
+    padding: 10px 12px;
+    background: var(--mw-teal-t3);
+    border-radius: 0 0 6px 6px;
+    border-top: 1px solid var(--border);
+    font-style: italic;
+    line-height: 1.5;
+  }
+  .chart-note strong { font-style: normal; font-weight: 600; color: var(--mw-teal-dark); }
+
+  /* ── SOV BARS ── */
+  .sov-bar {
+    height: 24px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0 10px;
+    margin: 4px 0;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2px;
+  }
+
+  /* ── VOICE CARDS ── */
+  .voice-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .voice-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+    letter-spacing: -0.01em;
+  }
+  .voice-top { display: flex; align-items: flex-start; gap: 10px; }
+  .voice-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .voice-role { font-size: 11px; color: var(--text2); }
+  .voice-stance { font-size: 10px; font-weight: 700; letter-spacing: 0.4px; }
+  .vs-pos { color: var(--mw-teal-medium); }
+  .vs-neg { color: var(--red); }
+  .vs-neu { color: var(--mw-orange); }
+  .voice-quote { font-size: 12px; color: var(--text2); font-style: italic; line-height: 1.55; border-left: 2px solid var(--mw-teal-t1); padding-left: 10px; }
+  .voice-outlets { font-size: 10px; color: var(--text2); font-family: 'JetBrains Mono', monospace; }
+
+  /* ── RISK TRACKER ── */
+  .risk-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .risk-item:last-child { border-bottom: none; }
+  .risk-prob { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; width: 42px; flex-shrink: 0; letter-spacing: -0.02em; }
+  .risk-bar-w { flex: 1; background: var(--mw-gray); border-radius: 2px; height: 5px; overflow: hidden; }
+  .risk-bar-f { height: 100%; border-radius: 2px; }
+  .risk-desc { font-size: 12px; color: var(--text); flex: 3; }
+
+  /* ── RECOMMENDATION CARDS ── */
+  .rec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+  }
+  .rec-label { font-size: 10px; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 6px; }
+  .rec-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .rec-body { font-size: 12px; color: var(--text2); line-height: 1.55; }
+
+  /* ── BRAND SECTION ── */
+  .brand-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .brand-card-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand-card-name { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+  .brand-card-body { padding: 14px 16px; }
+  .stat-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat-box { background: var(--mw-teal-t3); border-radius: 5px; padding: 9px 11px; }
+  .stat-box-lbl { font-size: 10px; color: var(--text2); margin-bottom: 2px; font-weight: 500; }
+  .stat-box-val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); letter-spacing: -0.02em; }
+
+  /* ── COMPETITIVE TABLE ── */
+  .comp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .comp-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.2px; color: var(--mw-white); padding: 10px 12px; border-bottom: 1px solid var(--border2); text-align: left; background: var(--mw-teal); }
+  .comp-table th:first-child { border-top-left-radius: 6px; }
+  .comp-table th:last-child { border-top-right-radius: 6px; }
+  .comp-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text); }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr:hover td { background: var(--mw-teal-t3); }
+  .pill { display: inline-block; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 3px; }
+  .pill-win { background: var(--mw-teal-t2); color: var(--mw-teal-dark); }
+  .pill-lag { background: var(--mw-orange-mid); color: var(--red); }
+  .pill-neu { background: var(--mw-gray); color: var(--text2); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border2);
+    padding: 20px 32px;
+    font-size: 11px;
+    color: var(--text2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--surface);
+  }
+
+  /* ── SENTIMENT PILL ROW ── */
+  .sent-row { display: flex; gap: 6px; margin-top: 10px; }
+  .sent-pill { flex: 1; text-align: center; padding: 7px 4px; border-radius: 5px; font-size: 12px; font-weight: 600; }
+
+  /* ── LEGEND ── */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--text2); margin-bottom: 10px; }
+  .lsq { width: 9px; height: 9px; border-radius: 2px; display: inline-block; vertical-align: middle; margin-right: 4px; }
+
+  /* SCROLL */
+  html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="nav-brand">
+    <div class="mw-logo">
+      <span class="mw-eyecon"></span>
+      <span class="mw-wordmark">meltwater</span>
+    </div>
+    <span class="nav-title">Maruti Suzuki · Brand intelligence</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#sec-corporate" class="active">Corporate</a></li>
+    <li><a href="#sec-brands">Sub-brands</a></li>
+    <li><a href="#sec-ev">EV segment</a></li>
+    <li><a href="#sec-predict">Predictive</a></li>
+    <li><a href="#sec-audience">Audience</a></li>
+  </ul>
+  <div class="live-pill"><span class="live-dot"></span>Mira · Live · May 2026</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Brand intelligence brief · India · News + social + EV competitive</div>
+  <h1 class="hero-title">Maruti Suzuki — India's largest carmaker at an inflection point</h1>
+  <p class="hero-desc">
+    Maruti Suzuki holds <strong>41% of India's passenger vehicle market</strong> — but commands just <strong>8% of EV media voice</strong> as the fastest-growing segment reshapes the brand narrative. This dashboard tracks the corporate brand, five sub-brand conversations, the competitive EV battleground, and Mira AI signals across 30-day rolling media and social coverage.
+  </p>
+  <div class="hero-kpis">
+    <div class="hkpi"><div class="hkpi-val pos">23.4L</div><div class="hkpi-lbl">FY26 production — record high</div></div>
+    <div class="hkpi kpi-neg"><div class="hkpi-val neg">−6.9%</div><div class="hkpi-lbl">Q4 FY26 profit YoY</div></div>
+    <div class="hkpi kpi-warn"><div class="hkpi-val warn">8%</div><div class="hkpi-lbl">EV share of voice (vs 41% PV share)</div></div>
+    <div class="hkpi kpi-warn"><div class="hkpi-val warn">68/100</div><div class="hkpi-lbl">Composite risk score · elevated</div></div>
+    <div class="hkpi kpi-neg"><div class="hkpi-val neg">₹30K</div><div class="hkpi-lbl">Price hike effective June 2026</div></div>
+    <div class="hkpi"><div class="hkpi-val pos">+43%</div><div class="hkpi-lbl">Export growth · April 2026 YoY</div></div>
+  </div>
+</div>
+
+<!-- ALERT BAR -->
+<div class="alert-bar">
+  ⚠ <strong>Elevated risk · EV narrative gap:</strong> Tata Motors commands 46% of EV media voice vs Maruti's 8%. e-Vitara production cut controversy (67% reduction vs. denied publicly) continues to resurface in analyst coverage. Price hike of ₹30,000 from June 2026 adds consumer-sentiment headwind. <em>Forecast horizon: 90 days.</em>
+</div>
+
+<main>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SECTION 1: CORPORATE BRAND                    -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="sec-corporate">
+  <div class="sec-label">01 · Corporate brand landscape</div>
+  <div class="sec-title">Maruti Suzuki — Corporate media coverage</div>
+  <div class="sec-sub">How the corporate brand is tracking across Indian news media, financial press, and social · 30-day rolling window · Apr 16 – May 16, 2026</div>
+
+  <!-- MIRA PANEL -->
+  <div class="mira-panel">
+    <div class="mira-header">◆ Mira synthesis</div>
+    <div class="mira-query">"Give me a corporate brand health overview for Maruti Suzuki in the last 30 days with sentiment shifts and emerging stories."</div>
+    <div class="mira-response">
+      Maruti Suzuki's corporate brand narrative in the 30-day window is bifurcated: <strong>operationally triumphant, strategically contested.</strong> Record FY26 production of 23.4 lakh units and the strongest-ever annual retail of 1.87M units generate sustained positive coverage in financial and automotive press. However, three converging signals are shaping a cautious tone: (1) Q4 profit compression of 6.9% despite volume records — raising margin scrutiny; (2) the June 2026 price hike announcement, widely covered as a consumer-cost story; and (3) persistent EV transition-lag narratives amplified by the rare earth supply episode. The corporate brand retains high trust and market authority, but the "challenger from within" frame — where Tata and Mahindra are rewriting India's auto identity in the EV era — is gaining media traction at Maruti's expense.
+    </div>
+    <div class="mira-cite">↗ Sources indexed: Business Standard, Economic Times, Mint, Autocar India, Reuters India, VAHAN · via Meltwater Mira</div>
+  </div>
+
+  <!-- METRIC GRID -->
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-lbl">Corporate mentions · 30d</div><div class="metric-val">2,847</div><div class="metric-sub wa">▲ 34% vs prior 30d</div></div>
+    <div class="metric"><div class="metric-lbl">Sentiment skew</div><div class="metric-val">48% Pos</div><div class="metric-sub dn">↓ 4pp — price hike drag</div></div>
+    <div class="metric"><div class="metric-lbl">Peak coverage day</div><div class="metric-val">May 21</div><div class="metric-sub">Price hike announcement · 218 articles</div></div>
+    <div class="metric"><div class="metric-lbl">Estimated reach</div><div class="metric-val">340M+</div><div class="metric-sub">Combined news + social</div></div>
+    <div class="metric"><div class="metric-lbl">Financial press tone</div><div class="metric-val wa">Mixed</div><div class="metric-sub">Profit dip + P/E scrutiny</div></div>
+    <div class="metric"><div class="metric-lbl">Brand authority index</div><div class="metric-val up">82/100</div><div class="metric-sub">High — institutional trust strong</div></div>
+  </div>
+
+  <div class="g2">
+    <!-- VELOCITY CHART -->
+    <div class="card">
+      <div class="card-title">Corporate mention velocity · 30 days</div>
+      <div class="chart-wrap ch200">
+        <canvas id="velocityChart" role="img" aria-label="Corporate mention velocity over 30 days with peaks on price hike and production announcements">Mention velocity chart.</canvas>
+      </div>
+      <div class="chart-note"><strong>Mira read:</strong> Baseline of ~55 articles/day spiked to 218 on May 21 (price hike announcement) and 196 on Apr 28 (Q4 results). Structurally elevated at ~90/day as export momentum and EV booking news sustain editorial interest.</div>
+    </div>
+
+    <!-- SENTIMENT + THEMES -->
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Sentiment composition · corporate coverage</div>
+        <div style="margin:6px 0 10px">
+          <div class="bar-row"><div class="bar-lbl">Positive</div><div class="bar-track"><div class="bar-fill" style="width:48%;background:var(--mw-teal-medium)"></div></div><div class="bar-val">48%</div></div>
+          <div class="bar-row"><div class="bar-lbl">Neutral</div><div class="bar-track"><div class="bar-fill" style="width:27%;background:var(--mw-teal-t1)"></div></div><div class="bar-val">27%</div></div>
+          <div class="bar-row"><div class="bar-lbl">Negative</div><div class="bar-track"><div class="bar-fill" style="width:25%;background:var(--mw-orange)"></div></div><div class="bar-val">25%</div></div>
+        </div>
+        <div style="font-size:11px;color:var(--text2);padding-top:10px;border-top:1px solid var(--border);font-style:italic">
+          Negative share up 7pp vs prior 30d. Price hike (35%), EV narrative lag (28%), profit compression (22%) are the primary negative drivers.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top coverage themes · ranked by article share</div>
+        <div class="bar-row"><div class="bar-lbl">Record output</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--mw-teal)"></div></div><div class="bar-val">28%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Price hike</div><div class="bar-track"><div class="bar-fill" style="width:86%;background:var(--mw-orange)"></div></div><div class="bar-val">24%</div></div>
+        <div class="bar-row"><div class="bar-lbl">EV transition</div><div class="bar-track"><div class="bar-fill" style="width:71%;background:var(--mw-teal-dark)"></div></div><div class="bar-val">20%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Export growth</div><div class="bar-track"><div class="bar-fill" style="width:57%;background:var(--mw-teal-medium)"></div></div><div class="bar-val">16%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Profit margins</div><div class="bar-track"><div class="bar-fill" style="width:43%;background:var(--mw-orange-mid)"></div></div><div class="bar-val">12%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIGNALS -->
+  <div class="card" style="margin-top:16px">
+    <div class="card-title">Top 6 corporate stories by reach · Meltwater Mira</div>
+    <div class="g2">
+      <div>
+        <div class="signal"><div class="sig-dot sd-red"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-corp">CORP</span>Maruti announces price hike up to ₹30,000 across full portfolio from June 2026 — citing West Asia supply chain pressure</div><div class="sig-meta">Business Standard · May 21, 2026 · Reach: 58M</div></div></div>
+        <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-corp">CORP</span>Maruti FY26 production hits 23.4L — record high; sole Indian OEM at this scale in a single country</div><div class="sig-meta">Economic Times · Apr 30, 2026 · Reach: 41M</div></div></div>
+        <div class="signal"><div class="sig-dot sd-amber"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-corp">CORP</span>Q4 FY26 net profit falls 6.9% YoY to ₹3,591 Cr despite record volumes — analyst caution on margins</div><div class="sig-meta">Mint · Apr 28, 2026 · Reach: 29M</div></div></div>
+      </div>
+      <div>
+        <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-corp">CORP</span>Maruti export volumes surge 43% YoY in April 2026 — 100+ country footprint, FY26 record of 3.95L units</div><div class="sig-meta">Autocar Pro · May 1, 2026 · Reach: 18M</div></div></div>
+        <div class="signal"><div class="sig-dot sd-red"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-ev">EV</span>e-Vitara production slashed 67% for H1 FY26 amid rare earth crisis — documents contradict Bhargava "no impact" claim</div><div class="sig-meta">Reuters India · Jun 10, 2025 · Reach: 38M (resurfaces)</div></div></div>
+        <div class="signal"><div class="sig-dot sd-amber"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-corp">CORP</span>Maruti Kharkhoda second plant begins commercial production — adds 1M unit annual capacity over time</div><div class="sig-meta">ET Auto · Feb 2026 · Reach: 12M</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOICES -->
+  <div style="margin-top:20px">
+    <div class="sec-label">Voices shaping the corporate narrative</div>
+    <div class="g3">
+      <div class="voice-card">
+        <div class="voice-top">
+          <div class="voice-avatar" style="background:var(--mw-teal-t2);color:var(--mw-teal-dark)">HT</div>
+          <div>
+            <div class="voice-name">Hisashi Takeuchi</div>
+            <div class="voice-role">MD & CEO, Maruti Suzuki India</div>
+            <div class="voice-stance vs-pos">Brand authority</div>
+          </div>
+        </div>
+        <div class="voice-quote">"We concluded 2025 with record-high retail sales of 1.87 million units. Our export strategy across 100+ countries and the ramp-up of Kharkhoda give us strong structural tailwinds into FY27."</div>
+        <div class="voice-outlets">ET Auto, Business Standard, Autocar Pro</div>
+      </div>
+      <div class="voice-card">
+        <div class="voice-top">
+          <div class="voice-avatar" style="background:var(--mw-orange-mid);color:var(--red)">RC</div>
+          <div>
+            <div class="voice-name">RC Bhargava</div>
+            <div class="voice-role">Chairman, Maruti Suzuki India</div>
+            <div class="voice-stance vs-neg">Credibility risk</div>
+          </div>
+        </div>
+        <div class="voice-quote">"There is no impact at the moment on e-Vitara production." — Statement made May 2025, days before Reuters revealed a 67% production cut in internal documents.</div>
+        <div class="voice-outlets">Local media, Reuters India · credibility scrutiny ongoing</div>
+      </div>
+      <div class="voice-card">
+        <div class="voice-top">
+          <div class="voice-avatar" style="background:var(--mw-orange-lt);color:var(--mw-orange)">AN</div>
+          <div>
+            <div class="voice-name">Analyst consensus</div>
+            <div class="voice-role">JPMorgan, Jefferies, ICICI Securities</div>
+            <div class="voice-stance vs-neu">Cautiously positive</div>
+          </div>
+        </div>
+        <div class="voice-quote">"Maintain Buy on volume leadership, but flagging EV transition lag as the structural risk not yet priced into consensus. P/E at 27–29 vs sector average 21.6 leaves little room for earnings misses."</div>
+        <div class="voice-outlets">Analyst reports, Mint, Business Standard markets desk</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SECTION 2: SUB-BRANDS                         -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="sec-brands">
+  <div class="sec-label">02 · Individual brand landscape</div>
+  <div class="sec-title">Sub-brand media & sentiment tracker</div>
+  <div class="sec-sub">How each Maruti model/brand is being discussed independently — share of voice, sentiment, and narrative themes · Apr–May 2026</div>
+
+  <!-- MIRA -->
+  <div class="mira-panel">
+    <div class="mira-header">◆ Mira synthesis</div>
+    <div class="mira-response">
+      <span class="mira-tag">Dzire</span> leads sub-brand mindshare as India's best-selling car of 2025 — coverage is overwhelmingly transactional and positive. <span class="mira-tag">Swift</span> retains strong heritage coverage but is facing a "fade" narrative as younger buyers gravitate to SUVs. <span class="mira-tag">Fronx</span> is the fastest-rising brand with aspirational coverage, winning the SUV-coupe segment narrative. <span class="mira-tag">Baleno</span> faces a "commoditised" frame — high volumes, low excitement coverage. <span class="mira-tag">e-Vitara</span> carries the highest negative skew of any brand — supply controversy, booking delays, and competitive context dominate.
+    </div>
+    <div class="mira-cite">↗ 30-day brand-specific coverage across Autocar India, ET Auto, CarDekho, Team-BHP, Motor1, Zigwheels</div>
+  </div>
+
+  <!-- BRAND CARDS GRID -->
+  <div class="g2" style="margin-bottom:16px">
+
+    <!-- DZIRE -->
+    <div class="brand-card">
+      <div class="brand-card-head">
+        <div>
+          <div class="brand-card-name">Dzire</div>
+          <div style="font-size:11px;color:var(--text2)">Compact sedan · best-seller CY2025</div>
+        </div>
+        <span class="pill pill-win">+ve dominant</span>
+      </div>
+      <div class="brand-card-body">
+        <div class="stat-2col">
+          <div class="stat-box"><div class="stat-box-lbl">Monthly sales</div><div class="stat-box-val up">24.2K</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Segment rank</div><div class="stat-box-val">#1 Sedan</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Mentions · 30d</div><div class="stat-box-val">412</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Sentiment</div><div class="stat-box-val up">71% Pos</div></div>
+        </div>
+        <div class="sent-row">
+          <div class="sent-pill" style="background:var(--mw-teal-t2);color:var(--mw-teal-dark)">Positive 71%</div>
+          <div class="sent-pill" style="background:var(--mw-gray);color:var(--text2)">Neutral 21%</div>
+          <div class="sent-pill" style="background:var(--mw-orange-mid);color:var(--red)">Negative 8%</div>
+        </div>
+        <div class="signal" style="padding-top:12px"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text">Best-selling car in India for CY2025 — Dzire narrative anchored on value, reliability, and taxi-fleet dominance</div><div class="sig-meta">Industry awards, ET Auto · Jan 2026</div></div></div>
+      </div>
+    </div>
+
+    <!-- SWIFT -->
+    <div class="brand-card">
+      <div class="brand-card-head">
+        <div>
+          <div class="brand-card-name">Swift</div>
+          <div style="font-size:11px;color:var(--text2)">Hatchback · heritage model</div>
+        </div>
+        <span class="pill pill-neu">Stable · fading</span>
+      </div>
+      <div class="brand-card-body">
+        <div class="stat-2col">
+          <div class="stat-box"><div class="stat-box-lbl">Monthly sales</div><div class="stat-box-val">19.8K</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Segment rank</div><div class="stat-box-val">#1 Hatch</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Mentions · 30d</div><div class="stat-box-val">286</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Sentiment</div><div class="stat-box-val wa">58% Pos</div></div>
+        </div>
+        <div class="sent-row">
+          <div class="sent-pill" style="background:var(--mw-teal-t2);color:var(--mw-teal-dark)">Positive 58%</div>
+          <div class="sent-pill" style="background:var(--mw-gray);color:var(--text2)">Neutral 30%</div>
+          <div class="sent-pill" style="background:var(--mw-orange-mid);color:var(--red)">Negative 12%</div>
+        </div>
+        <div class="signal" style="padding-top:12px"><div class="sig-dot sd-amber"></div><div class="sig-body"><div class="sig-text">New Swift 2024 facelift sustains coverage, but "hatchback sunset" frame growing — young buyers shifting to Fronx and Baleno SUV-adjacent</div><div class="sig-meta">Team-BHP, Autocar India · Mar–May 2026</div></div></div>
+      </div>
+    </div>
+
+    <!-- FRONX -->
+    <div class="brand-card">
+      <div class="brand-card-head">
+        <div>
+          <div class="brand-card-name">Fronx</div>
+          <div style="font-size:11px;color:var(--text2)">SUV-coupe · fastest growing</div>
+        </div>
+        <span class="pill pill-win">Rising star</span>
+      </div>
+      <div class="brand-card-body">
+        <div class="stat-2col">
+          <div class="stat-box"><div class="stat-box-lbl">Monthly sales</div><div class="stat-box-val up">16.4K</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">YoY growth</div><div class="stat-box-val up">+38%</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Mentions · 30d</div><div class="stat-box-val">318</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Sentiment</div><div class="stat-box-val up">68% Pos</div></div>
+        </div>
+        <div class="sent-row">
+          <div class="sent-pill" style="background:var(--mw-teal-t2);color:var(--mw-teal-dark)">Positive 68%</div>
+          <div class="sent-pill" style="background:var(--mw-gray);color:var(--text2)">Neutral 22%</div>
+          <div class="sent-pill" style="background:var(--mw-orange-mid);color:var(--red)">Negative 10%</div>
+        </div>
+        <div class="signal" style="padding-top:12px"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text">Fronx crossed 2L cumulative units in FY26 — aspirational coverage, youth segment ownership, strong CNG hybrid narrative</div><div class="sig-meta">Zigwheels, ET Auto · Apr 2026</div></div></div>
+      </div>
+    </div>
+
+    <!-- BALENO -->
+    <div class="brand-card">
+      <div class="brand-card-head">
+        <div>
+          <div class="brand-card-name">Baleno</div>
+          <div style="font-size:11px;color:var(--text2)">Premium hatchback</div>
+        </div>
+        <span class="pill pill-neu">Volume · low excitement</span>
+      </div>
+      <div class="brand-card-body">
+        <div class="stat-2col">
+          <div class="stat-box"><div class="stat-box-lbl">Monthly sales</div><div class="stat-box-val">20.1K</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Segment rank</div><div class="stat-box-val">#2 Hatch</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Mentions · 30d</div><div class="stat-box-val">224</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Sentiment</div><div class="stat-box-val wa">54% Pos</div></div>
+        </div>
+        <div class="sent-row">
+          <div class="sent-pill" style="background:var(--mw-teal-t2);color:var(--mw-teal-dark)">Positive 54%</div>
+          <div class="sent-pill" style="background:var(--mw-gray);color:var(--text2)">Neutral 34%</div>
+          <div class="sent-pill" style="background:var(--mw-orange-mid);color:var(--red)">Negative 12%</div>
+        </div>
+        <div class="signal" style="padding-top:12px"><div class="sig-dot sd-amber"></div><div class="sig-body"><div class="sig-text">Baleno coverage increasingly commoditised — competing hard vs Hyundai Grand i10 Nios and Tata Altroz on specs per rupee narrative</div><div class="sig-meta">CarDekho, Motor1 India · Apr 2026</div></div></div>
+      </div>
+    </div>
+
+    <!-- e-VITARA -->
+    <div class="brand-card" style="border-color:var(--mw-orange-mid)">
+      <div class="brand-card-head" style="background:var(--mw-orange-lt)">
+        <div>
+          <div class="brand-card-name">e-Vitara <span style="font-size:11px;color:var(--mw-orange);font-weight:700">⚡ EV</span></div>
+          <div style="font-size:11px;color:var(--text2)">Maruti's debut BEV · highest risk brand</div>
+        </div>
+        <span class="pill pill-lag">Contested</span>
+      </div>
+      <div class="brand-card-body">
+        <div class="stat-2col">
+          <div class="stat-box"><div class="stat-box-lbl">Monthly sales (Apr)</div><div class="stat-box-val wa">1,222</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Production (H1 FY26)</div><div class="stat-box-val dn">8,221 ↓67%</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Mentions · 30d</div><div class="stat-box-val">538</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Sentiment</div><div class="stat-box-val dn">45% Neg</div></div>
+        </div>
+        <div class="sent-row">
+          <div class="sent-pill" style="background:var(--mw-teal-t2);color:var(--mw-teal-dark)">Positive 34%</div>
+          <div class="sent-pill" style="background:var(--mw-gray);color:var(--text2)">Neutral 21%</div>
+          <div class="sent-pill" style="background:var(--mw-orange-mid);color:var(--red)">Negative 45%</div>
+        </div>
+        <div class="signal" style="padding-top:12px"><div class="sig-dot sd-red"></div><div class="sig-body"><div class="sig-text">Rare earth crisis drove 67% production cut; chairman's "no impact" statement contradicted by Reuters documents — governance concern now embedded in e-Vitara media DNA</div><div class="sig-meta">Reuters, Tribune India · Jun 2025 · resurfaces in analyst coverage monthly</div></div></div>
+        <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text">22.3% MoM sales growth in April 2026 — first month crossing 1,000 units; 85% buyers choosing 61 kWh variant</div><div class="sig-meta">Autocar India · May 2026</div></div></div>
+      </div>
+    </div>
+
+    <!-- ERTIGA / MPV -->
+    <div class="brand-card">
+      <div class="brand-card-head">
+        <div>
+          <div class="brand-card-name">Ertiga + Invicto</div>
+          <div style="font-size:11px;color:var(--text2)">MPV segment</div>
+        </div>
+        <span class="pill pill-win">Steady performer</span>
+      </div>
+      <div class="brand-card-body">
+        <div class="stat-2col">
+          <div class="stat-box"><div class="stat-box-lbl">Combined monthly</div><div class="stat-box-val up">14.8K</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">YoY growth</div><div class="stat-box-val up">+12%</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Mentions · 30d</div><div class="stat-box-val">196</div></div>
+          <div class="stat-box"><div class="stat-box-lbl">Sentiment</div><div class="stat-box-val up">63% Pos</div></div>
+        </div>
+        <div class="sent-row">
+          <div class="sent-pill" style="background:var(--mw-teal-t2);color:var(--mw-teal-dark)">Positive 63%</div>
+          <div class="sent-pill" style="background:var(--mw-gray);color:var(--text2)">Neutral 27%</div>
+          <div class="sent-pill" style="background:var(--mw-orange-mid);color:var(--red)">Negative 10%</div>
+        </div>
+        <div class="signal" style="padding-top:12px"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text">Ertiga retains #1 MPV position in India; Invicto positioning as "luxury MPV value" gaining traction vs Toyota Innova Hycross</div><div class="sig-meta">Team-BHP, Autocar India · Apr 2026</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUB-BRAND SOV -->
+  <div class="card">
+    <div class="card-title">Sub-brand share of voice · 30-day media coverage</div>
+    <div class="g2">
+      <div>
+        <div class="bar-row"><div class="bar-lbl">Dzire</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--mw-teal)"></div></div><div class="bar-val">412</div></div>
+        <div class="bar-row"><div class="bar-lbl">e-Vitara</div><div class="bar-track"><div class="bar-fill" style="width:78%;background:var(--mw-orange)"></div></div><div class="bar-val">538*</div></div>
+        <div class="bar-row"><div class="bar-lbl">Swift</div><div class="bar-track"><div class="bar-fill" style="width:69%;background:var(--mw-teal-medium)"></div></div><div class="bar-val">286</div></div>
+        <div class="bar-row"><div class="bar-lbl">Fronx</div><div class="bar-track"><div class="bar-fill" style="width:77%;background:var(--mw-teal-dark)"></div></div><div class="bar-val">318</div></div>
+        <div class="bar-row"><div class="bar-lbl">Baleno</div><div class="bar-track"><div class="bar-fill" style="width:54%;background:var(--mw-teal-t1)"></div></div><div class="bar-val">224</div></div>
+        <div class="bar-row"><div class="bar-lbl">Ertiga+</div><div class="bar-track"><div class="bar-fill" style="width:47%;background:var(--mw-teal-t2)"></div></div><div class="bar-val">196</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--text2);padding-left:12px">
+        <p style="margin-bottom:10px;font-style:italic">* e-Vitara's high mention count is driven by <strong style="font-style:normal;color:var(--text)">negative and controversy coverage</strong>, not brand enthusiasm — a critical distinction.</p>
+        <p style="margin-bottom:10px">Dzire leads <strong style="color:var(--text)">positive brand equity coverage</strong>. Fronx punches above its sales weight in aspirational editorial. Swift's SOV is healthy but coverage tone is ageing.</p>
+        <p>Recommendation: e-Vitara's narrative requires active correction — the controversy echo is preventing the positive "first EV from India's #1 carmaker" story from landing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SECTION 3: EV COMPETITIVE                     -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="sec-ev">
+  <div class="sec-label">03 · EV segment — Competitive benchmarking</div>
+  <div class="sec-title">India EV — Media, sales & narrative battleground</div>
+  <div class="sec-sub">Head-to-head competitive intelligence across the India EV passenger vehicle segment · Jan–Apr 2026 · powered by Meltwater Mira</div>
+
+  <!-- MIRA -->
+  <div class="mira-panel">
+    <div class="mira-header">◆ Mira synthesis · EV competitive</div>
+    <div class="mira-query">"What is Maruti's competitive standing in India's EV segment vs Tata Motors, Mahindra, and MG? Include media narrative, sales data, and strategic signals."</div>
+    <div class="mira-response">
+      Tata Motors owns the EV media conversation in India by a wide margin — 46% share of voice vs Maruti's 8%. This gap is structural, not cyclical: Tata has six EV models, 25,000+ public chargers, and a five-year, ₹16,000–18,000 Cr committed investment plan. Mahindra is the fast-rising challenger, with BE-series launches driving aspirational coverage. Maruti enters the battleground as a single-product brand (e-Vitara) burdened by a supply controversy that won't fade. The positive story — 22% MoM sales growth, global export play to 29 countries, large battery variant preference — exists but is losing the narrative war to the deficit framing. The strategic risk: India's EV market grew 83.6% YoY in FY26; if Maruti doesn't file the second EV model announcement in the next two quarters, the narrative gap will widen beyond recoverability in media terms.
+    </div>
+    <div class="mira-cite">↗ Sources: Autocar Pro, VAHAN data, Rushlane, Business Standard, Reuters India, AutocarIndia · via Meltwater Mira</div>
+  </div>
+
+  <!-- EV MARKET KPIS -->
+  <div class="metric-grid" style="margin-bottom:16px">
+    <div class="metric"><div class="metric-lbl">India EV market FY26</div><div class="metric-val up">2.0L units</div><div class="metric-sub">▲ 83.6% YoY growth</div></div>
+    <div class="metric"><div class="metric-lbl">Tata EV share (Apr)</div><div class="metric-val" style="color:var(--mw-teal-dark)">~37%</div><div class="metric-sub up">Largest EV maker · 6 models</div></div>
+    <div class="metric"><div class="metric-lbl">Maruti EV share (Apr)</div><div class="metric-val wa">~5%</div><div class="metric-sub dn">1 model · constrained supply</div></div>
+    <div class="metric"><div class="metric-lbl">e-Vitara sales Apr</div><div class="metric-val">1,222</div><div class="metric-sub up">+22.3% MoM · first 1K+ month</div></div>
+    <div class="metric"><div class="metric-lbl">Tata EV sales Apr</div><div class="metric-val" style="color:var(--mw-teal-dark)">8,507</div><div class="metric-sub up">+77% YoY · dominant</div></div>
+    <div class="metric"><div class="metric-lbl">SOV gap</div><div class="metric-val dn">−38pp</div><div class="metric-sub">Maruti 8% vs Tata 46% EV media</div></div>
+  </div>
+
+  <!-- SOV BAR CHART -->
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">EV share of voice — India automotive media · Q2 2026</div>
+      <div style="margin-top:6px">
+        <div class="sov-bar" style="width:100%;background:var(--mw-teal-dark);color:var(--mw-white)">Tata Motors &nbsp;·&nbsp; 46%</div>
+        <div class="sov-bar" style="width:52%;background:var(--mw-teal-medium);color:var(--mw-white)">Mahindra &nbsp;·&nbsp; 22%</div>
+        <div class="sov-bar" style="width:37%;background:var(--mw-teal);color:var(--mw-white)">MG Motor &nbsp;·&nbsp; 15%</div>
+        <div class="sov-bar" style="width:21%;background:var(--mw-teal-t1);color:var(--mw-teal-dark)">VinFast &nbsp;·&nbsp; 9%</div>
+        <div class="sov-bar" style="width:16%;background:var(--mw-orange);color:var(--mw-white)">Maruti Suzuki &nbsp;·&nbsp; 8%</div>
+      </div>
+      <div style="font-size:11px;color:var(--mw-orange);padding:10px 0 0;font-style:italic">⚠ Maruti holds 41% of India's overall PV market but only 8% of EV media voice — a brand-narrative gap in the fastest-growing segment.</div>
+    </div>
+
+    <!-- MONTHLY EV SALES CHART -->
+    <div class="card">
+      <div class="card-title">Monthly EV sales trajectory · Jan–Apr 2026</div>
+      <div class="legend">
+        <span><span class="lsq" style="background:var(--mw-teal-dark)"></span>Tata Motors</span>
+        <span><span class="lsq" style="background:var(--mw-teal-medium)"></span>Mahindra</span>
+        <span><span class="lsq" style="background:var(--mw-orange);border:1px dashed var(--mw-orange)"></span>Maruti e-Vitara</span>
+      </div>
+      <div class="chart-wrap ch180">
+        <canvas id="evMonthlyChart" role="img" aria-label="Monthly EV sales Jan to Apr 2026">EV sales comparison.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPETITIVE TABLE -->
+  <div class="card" style="margin-bottom:16px;padding:0">
+    <div class="card-title" style="padding:18px 18px 0">Head-to-head competitive scorecard · India EV segment · Q2 2026</div>
+    <div style="overflow-x:auto;padding:14px 0 0">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th style="width:200px">Dimension</th>
+            <th>Tata Motors</th>
+            <th>Mahindra</th>
+            <th>MG Motor</th>
+            <th>Maruti Suzuki</th>
+            <th>Edge</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="color:var(--text2)">EV units sold (Apr 2026)</td><td style="color:var(--mw-teal-dark);font-weight:600">8,507</td><td>5,394</td><td>4,978</td><td>1,222</td><td><span class="pill pill-lag">Maruti last</span></td></tr>
+          <tr><td style="color:var(--text2)">Active EV models</td><td style="color:var(--mw-teal-dark);font-weight:600">6+</td><td>3</td><td>4</td><td>1 (e-Vitara)</td><td><span class="pill pill-lag">Single model risk</span></td></tr>
+          <tr><td style="color:var(--text2)">Media SOV (EV)</td><td style="color:var(--mw-teal-dark);font-weight:600">46%</td><td>22%</td><td>15%</td><td>8%</td><td><span class="pill pill-lag">Maruti distant 4th</span></td></tr>
+          <tr><td style="color:var(--text2)">EV sentiment (positive %)</td><td style="color:var(--mw-teal-dark);font-weight:600">67%</td><td>61%</td><td>55%</td><td>34%</td><td><span class="pill pill-lag">Most negative EV brand</span></td></tr>
+          <tr><td style="color:var(--text2)">Charging infra</td><td style="color:var(--mw-teal-dark);font-weight:600">25,000+ chargers</td><td>Growing</td><td>Partnerships</td><td>Early stage</td><td><span class="pill pill-lag">Tata dominant</span></td></tr>
+          <tr><td style="color:var(--text2)">Supply chain risk (EV)</td><td>Commodity costs</td><td>Battery dependency</td><td>China exposure</td><td style="color:var(--red);font-weight:600">Rare earth critical</td><td><span class="pill pill-lag">Maruti highest risk</span></td></tr>
+          <tr><td style="color:var(--text2)">EV capex to FY30</td><td style="color:var(--mw-teal-dark);font-weight:600">₹16,000–18,000 Cr</td><td>₹12,000 Cr</td><td>$1B+</td><td>$8B (Suzuki group)</td><td><span class="pill pill-neu">Comparable</span></td></tr>
+          <tr><td style="color:var(--text2)">Export EV play</td><td>Domestic-first</td><td>Limited</td><td>Limited</td><td style="color:var(--mw-teal-medium);font-weight:600">29 countries</td><td><span class="pill pill-win">Maruti advantage</span></td></tr>
+          <tr><td style="color:var(--text2)">Overall PV share</td><td>~15%</td><td>~14%</td><td>~3%</td><td style="color:var(--mw-teal-medium);font-weight:600">~41%</td><td><span class="pill pill-win">Maruti dominant</span></td></tr>
+          <tr><td style="color:var(--text2)">Analyst EV rating</td><td style="color:var(--mw-teal-dark);font-weight:600">Leader</td><td>Challenger</td><td>Niche</td><td>Late entrant</td><td><span class="pill pill-lag">Structural gap</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EV SIGNALS -->
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Tata Motors — EV media signals (Q2 2026)</div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-tata">TATA</span>Tops India EV chart for 5th consecutive quarter with 8,507 units in April — +77% YoY growth</div><div class="sig-meta">Autocar Pro · May 1, 2026</div></div></div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-tata">TATA</span>Sierra EV launched Q2 2026 on Acti.ev platform — 55/65 kWh options, AWD top spec; strong critical reception</div><div class="sig-meta">Autocar India · Apr 2026</div></div></div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-tata">TATA</span>Plans 5 new EVs by FY30, ₹16,000–18,000 Cr capex; targets 45–50% EV market share retention</div><div class="sig-meta">Business Standard · Dec 2025</div></div></div>
+      <div class="signal"><div class="sig-dot sd-amber"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-tata">TATA</span>Commodity headwind 5–6% of revenue; not passing full cost to consumers — margin pressure but consumer-friendly positioning</div><div class="sig-meta">Q4 FY26 Earnings Call · May 2026</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Maruti e-Vitara — EV media signals (Q2 2026)</div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-ev">e-VITARA</span>1,222 units in April — first month over 1,000; 85% choosing 61 kWh variant; +22.3% MoM</div><div class="sig-meta">Autocar India · May 2026</div></div></div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-ev">e-VITARA</span>Export play live — 13,000+ units shipped to 29 countries; Europe and Japan lead; Maruti only OEM exporting BEV at scale from India</div><div class="sig-meta">Multibagg AI · Jan 2026</div></div></div>
+      <div class="signal"><div class="sig-dot sd-red"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-ev">e-VITARA</span>H1 FY26 production cut 67% (8,221 vs 26,512 target) — China rare earth curbs; chairman denied impact days before Reuters reveal</div><div class="sig-meta">Reuters / Business Standard · Jun 2025 · resurfaces monthly</div></div></div>
+      <div class="signal"><div class="sig-dot sd-red"></div><div class="sig-body"><div class="sig-text"><span class="brand-tag bt-ev">e-VITARA</span>Analysts flag "already late" EV positioning — Tata and Mahindra entrenched; Tesla entering India; booking lag persists</div><div class="sig-meta">Autocar India · May 2026</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SECTION 4: PREDICTIVE                         -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="sec-predict">
+  <div class="sec-label">04 · Predictive analytics — Next 90 days</div>
+  <div class="sec-title">Forward-looking signals, risk scenarios & strategic recommendations</div>
+  <div class="sec-sub">Mira AI modelling · historical decay curves · wedding-season and macro overlays · Jun–Aug 2026</div>
+
+  <!-- MIRA -->
+  <div class="mira-panel">
+    <div class="mira-header">◆ Mira synthesis · Predictive</div>
+    <div class="mira-response">
+      Three converging forces will shape Maruti's brand narrative in the next 90 days. (1) <strong>Price hike impact:</strong> the ₹30,000 hike effective June 2026 will generate sustained consumer-cost coverage through July — historically these cycles last 6–8 weeks before fading. (2) <strong>EV second-model window:</strong> the narrative gap vs Tata is widening quarterly. A new EV announcement in Q3 FY27 would generate a positive reset; silence will allow "one-model EV brand" to calcify. (3) <strong>Q1 FY27 results (July 2026):</strong> if the price hike passes through to revenue but doesn't recover margin to Q4 FY25 levels, analyst coverage will re-amplify the profit-compression story. The export buffer remains Maruti's strongest narrative counterweight — sustaining +40% YoY would be the single most effective positive signal in financial press through August.
+    </div>
+  </div>
+
+  <div class="metric-grid" style="margin-bottom:16px">
+    <div class="metric"><div class="metric-lbl">90-day mention forecast</div><div class="metric-val">7,200</div><div class="metric-sub wa">▲ 28% vs prior 90d · ±15% CI</div></div>
+    <div class="metric"><div class="metric-lbl">Sentiment recovery ETA</div><div class="metric-val wa">Sep '26</div><div class="metric-sub">Neutral mid-line if no new EV news</div></div>
+    <div class="metric"><div class="metric-lbl">EV SOV (if 2nd model)</div><div class="metric-val up">+12pp</div><div class="metric-sub">Projected SOV lift with announcement</div></div>
+    <div class="metric"><div class="metric-lbl">Price hike coverage decay</div><div class="metric-val">~8 weeks</div><div class="metric-sub">Historical cycle for price-hike stories</div></div>
+  </div>
+
+  <!-- RISK TRACKER -->
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">Risk signal tracker — probability-weighted scenarios · 90 days</div>
+      <div class="risk-item"><div class="risk-prob wa">61%</div><div class="risk-bar-w"><div class="risk-bar-f" style="width:61%;background:var(--mw-orange)"></div></div><div class="risk-desc">Consumer sentiment dip from ₹30K price hike sustains negative coverage through July</div></div>
+      <div class="risk-item"><div class="risk-prob dn">54%</div><div class="risk-bar-w"><div class="risk-bar-f" style="width:54%;background:var(--red)"></div></div><div class="risk-desc">EV narrative gap vs Tata widens — no second model announcement in 90-day window</div></div>
+      <div class="risk-item"><div class="risk-prob wa">48%</div><div class="risk-bar-w"><div class="risk-bar-f" style="width:48%;background:var(--mw-orange)"></div></div><div class="risk-desc">Q1 FY27 margin miss triggers analyst downgrade wave — profit compression story re-amplified</div></div>
+      <div class="risk-item"><div class="risk-prob wa">44%</div><div class="risk-bar-w"><div class="risk-bar-f" style="width:44%;background:var(--mw-orange)"></div></div><div class="risk-desc">Rare earth supply for e-Vitara remains constrained — production ramp-up misses H2 FY26 target of 58,728 units</div></div>
+      <div class="risk-item"><div class="risk-prob up">32%</div><div class="risk-bar-w"><div class="risk-bar-f" style="width:32%;background:var(--mw-teal-medium)"></div></div><div class="risk-desc">Export momentum sustains +40% YoY through Q1 FY27 — strongest positive counterweight available</div></div>
+      <div class="risk-item"><div class="risk-prob up">28%</div><div class="risk-bar-w"><div class="risk-bar-f" style="width:28%;background:var(--mw-teal-medium)"></div></div><div class="risk-desc">e-Vitara 2nd EV model announcement shifts EV narrative from "single model" to "platform brand"</div></div>
+      <div class="risk-item"><div class="risk-prob" style="color:var(--text2)">18%</div><div class="risk-bar-w"><div class="risk-bar-f" style="width:18%;background:var(--mw-teal-t1)"></div></div><div class="risk-desc">China eases rare earth export restrictions — Indian auto sector approvals unlock production targets</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">90-day mention velocity forecast · observed + projected</div>
+      <div class="chart-wrap ch180">
+        <canvas id="forecastChart" role="img" aria-label="90-day mention velocity forecast for Maruti Suzuki">Forecast chart.</canvas>
+      </div>
+      <div class="chart-note"><strong>Model read:</strong> Price hike coverage (Jun) drives a secondary spike. Velocity normalises to ~70/day by Aug unless Q1 FY27 results trigger a fresh cycle. EV model announcement would add +40–60 articles/day for 2–3 weeks.</div>
+    </div>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="sec-label" style="margin-top:8px">Strategic recommendations · Mira-generated · human review required before activation</div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="rec-card" style="border-left-color:var(--red)">
+      <div class="rec-label" style="color:var(--red)">● Urgent · Week 1–2</div>
+      <div class="rec-title">Reset the e-Vitara transparency narrative</div>
+      <div class="rec-body">The RC Bhargava "no impact" vs Reuters document contradiction is the single most damaging recurring signal in analyst coverage. A proactive MD-level statement — acknowledging the rare earth challenge, confirming H2 production ramp milestones, and providing a clear booking update — would interrupt the monthly resurfacing cycle. Window: before Q1 FY27 results in July.</div>
+    </div>
+    <div class="rec-card" style="border-left-color:var(--red)">
+      <div class="rec-label" style="color:var(--red)">● Urgent · Weeks 2–4</div>
+      <div class="rec-title">Announce the second EV model — even as a concept</div>
+      <div class="rec-body">Maruti's "single EV model" narrative is the most structurally damaging frame in competitive coverage. A confirmed second BEV pipeline announcement (YMC electric 7-seater or PHEV SUV) would shift media framing from "late entrant" to "platform brand." Timing with the export milestone story (3.95L FY26 units) would maximise positive lift. Target: ET Auto, Autocar India, and Mint editorial slots.</div>
+    </div>
+    <div class="rec-card" style="border-left-color:var(--mw-orange)">
+      <div class="rec-label" style="color:var(--mw-orange)">● Amplify · Weeks 2–6</div>
+      <div class="rec-title">Lead with the global EV export story</div>
+      <div class="rec-body">Maruti is the only Indian OEM exporting BEVs at scale — 13,000+ e-Vitara units to 29 countries including Europe and Japan. This is under-leveraged as a brand narrative. A dedicated press push positioning Maruti as "India's EV export champion" would counterbalance the domestic late-entry frame and resonate with financial press seeking a growth story.</div>
+    </div>
+    <div class="rec-card" style="border-left-color:var(--mw-orange)">
+      <div class="rec-label" style="color:var(--mw-orange)">● Amplify · Weeks 4–8</div>
+      <div class="rec-title">Activate the price hike value narrative — Fronx and Dzire as anchors</div>
+      <div class="rec-body">The ₹30,000 hike will generate 6–8 weeks of consumer-cost coverage. Proactively activate Fronx (aspirational, growing +38% YoY) and Dzire (best-seller, taxi-fleet value) as the "best value at any price" counter-story. Ambassador and ownership-experience content in Tier-2 markets would neutralise the "Maruti getting expensive" frame.</div>
+    </div>
+    <div class="rec-card" style="border-left-color:var(--mw-teal)">
+      <div class="rec-label" style="color:var(--mw-teal-dark)">● Monitor · Ongoing</div>
+      <div class="rec-title">Track Tata Sierra EV and Mahindra BE 07 launch coverage</div>
+      <div class="rec-body">Tata Sierra EV (Q2 2026) and Mahindra BE 07 (2027) will generate sustained EV-segment coverage amplifying competitors. Monitor for any direct e-Vitara comparison articles — these are the highest-risk pieces for brand positioning and require same-day social response with e-Vitara differentiators (export pedigree, 61 kWh range, Suzuki quality heritage).</div>
+    </div>
+    <div class="rec-card" style="border-left-color:var(--mw-teal)">
+      <div class="rec-label" style="color:var(--mw-teal-dark)">● Monitor · Week 4+</div>
+      <div class="rec-title">Q1 FY27 results preparation — margin narrative management</div>
+      <div class="rec-body">If the price hike has not yet fully passed through to margin recovery by Q1 FY27 results (est. July 2026), the profit-compression story will re-emerge. Pre-position the CFO with a "margin trajectory" narrative — the Kharkhoda ramp, export mix improvement, and input cost stabilisation are the three credible recovery levers available in the analyst community.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SECTION 5: AUDIENCE                           -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="sec-audience">
+  <div class="sec-label">05 · Audience perception & on-ground signals</div>
+  <div class="sec-title">How India's car-buying audience sees Maruti today</div>
+  <div class="sec-sub">Urban vs rural perception · segment-specific complaint clusters · social voice mapping · Apr–May 2026</div>
+
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">Audience perception — urban vs rural · EV context</div>
+      <div style="margin:8px 0">
+        <div class="bar-row"><div class="bar-lbl">Urban EV intent</div><div class="bar-track"><div class="bar-fill" style="width:58%;background:var(--mw-teal)"></div></div><div class="bar-val">58%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Rural EV intent</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--mw-teal-t1)"></div></div><div class="bar-val">22%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Urban CNG/Hybrid</div><div class="bar-track"><div class="bar-fill" style="width:34%;background:var(--mw-teal-medium)"></div></div><div class="bar-val">34%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Rural CNG/Hybrid</div><div class="bar-track"><div class="bar-fill" style="width:62%;background:var(--mw-teal-medium)"></div></div><div class="bar-val">62%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Urban loyalty</div><div class="bar-track"><div class="bar-fill" style="width:54%;background:var(--mw-teal-dark)"></div></div><div class="bar-val">54%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Rural loyalty</div><div class="bar-track"><div class="bar-fill" style="width:78%;background:var(--mw-teal-dark)"></div></div><div class="bar-val">78%</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--text2);font-style:italic;padding-top:10px;border-top:1px solid var(--border)">Rural India remains Maruti's structural fortress — loyalty at 78% vs 54% urban. The EV narrative risk is concentrated in urban/metro audiences where Tata and Mahindra are gaining.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Consumer complaint & concern clusters · social + community forums</div>
+      <div class="signal"><div class="sig-dot sd-red"></div><div class="sig-body"><div class="sig-text" style="font-weight:600">Price hike anxiety</div><div class="sig-text">June 2026 hike of ₹30,000 widely discussed in Team-BHP, CarDekho forums — "Maruti is no longer the affordable option" framing emerging in Tier-2 cities</div></div></div>
+      <div class="signal"><div class="sig-dot sd-red"></div><div class="sig-body"><div class="sig-text" style="font-weight:600">e-Vitara booking frustration</div><div class="sig-text">Booking wait times and production uncertainty generating negative social sentiment; "still can't get my e-Vitara" is a recurrent complaint cluster on owner forums</div></div></div>
+      <div class="signal"><div class="sig-dot sd-amber"></div><div class="sig-body"><div class="sig-text" style="font-weight:600">Safety rating dissatisfaction</div><div class="sig-text">Tata Nexon's 5-star NCAP vs Maruti models' historically lower ratings resurfaces regularly in purchase-intent discussions — accelerating in urban audiences</div></div></div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text" style="font-weight:600">Service network trust</div><div class="sig-text">Maruti's nationwide service network remains the top cited loyalty driver — strongest in rural and Tier-2 markets; resilient against EV narrative pressure</div></div></div>
+    </div>
+  </div>
+
+  <!-- SOCIAL REACTIONS -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title">Social media reaction — top voice clusters · X + Reddit India + WhatsApp forwards</div>
+    <div class="g3">
+      <div style="background:var(--mw-teal-t3);border-left:3px solid var(--mw-teal);border-radius:0 6px 6px 0;padding:12px;font-size:12px">
+        <div style="font-weight:600;margin-bottom:4px;color:var(--text)">"Maruti makes the numbers, not the headlines"</div>
+        <div style="color:var(--text2);font-style:italic;margin-bottom:6px">"23 lakh cars and 6.9% profit drop — only in India does the market leader lose the narrative war to a company with 15% share"</div>
+        <div style="font-size:10px;color:var(--text2);font-family:'JetBrains Mono',monospace">Financial Twitter · 42K impressions · Analyst-audience voice</div>
+      </div>
+      <div style="background:var(--mw-teal-t3);border-left:3px solid var(--mw-teal-medium);border-radius:0 6px 6px 0;padding:12px;font-size:12px">
+        <div style="font-weight:600;margin-bottom:4px;color:var(--text)">"Maruti ke bina India chal nahi sakta"</div>
+        <div style="color:var(--text2);font-style:italic;margin-bottom:6px">"41% market share, 100 country exports, record production — and all anyone talks about is e-Vitara delay. Let's have some perspective."</div>
+        <div style="font-size:10px;color:var(--text2);font-family:'JetBrains Mono',monospace">Hindi Twitter · WhatsApp forwards · Rural/Tier-2 voice · 68K reach</div>
+      </div>
+      <div style="background:var(--mw-orange-lt);border-left:3px solid var(--mw-orange);border-radius:0 6px 6px 0;padding:12px;font-size:12px">
+        <div style="font-weight:600;margin-bottom:4px;color:var(--text)">"e-Vitara or e-Vitara wait?"</div>
+        <div style="color:var(--text2);font-style:italic;margin-bottom:6px">"Booked in Feb. It's May. Still waiting. Meanwhile Tata delivered my colleague's Nexon in 3 weeks. Make it make sense, Maruti."</div>
+        <div style="font-size:10px;color:var(--text2);font-family:'JetBrains Mono',monospace">Team-BHP · Reddit r/IndiaCars · Urban buyer frustration · Rising</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHANNEL BREAKDOWN -->
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Coverage channel breakdown · 30-day window</div>
+      <div class="legend" style="margin-bottom:10px">
+        <span><span class="lsq" style="background:var(--mw-teal-dark)"></span>Financial press</span>
+        <span><span class="lsq" style="background:var(--mw-teal-medium)"></span>Auto specialist</span>
+        <span><span class="lsq" style="background:var(--mw-orange)"></span>Social media</span>
+        <span><span class="lsq" style="background:var(--mw-teal-t1)"></span>General news</span>
+      </div>
+      <div class="chart-wrap ch160">
+        <canvas id="channelChart" role="img" aria-label="Coverage by channel type pie chart">Channel breakdown.</canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Geographic coverage concentration</div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><strong>Mumbai / Delhi NCR</strong> — Financial press dominated; stock price, margin, and EV coverage leads</div><div class="sig-meta">55% of financial press coverage originated here</div></div></div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><strong>Bengaluru / Hyderabad / Pune</strong> — Tech-savvy EV buyer discourse; e-Vitara comparison vs Tesla; Fronx SUV culture</div><div class="sig-meta">27% of EV-specific social coverage</div></div></div>
+      <div class="signal"><div class="sig-dot sd-amber"></div><div class="sig-body"><div class="sig-text"><strong>Tier-2 cities (Jaipur, Indore, Coimbatore, Lucknow)</strong> — Price hike sensitivity highest; Dzire and Swift loyalty stories; CNG demand strong</div><div class="sig-meta">41% of consumer complaint clusters</div></div></div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><strong>Rural belt (Gujarat, Rajasthan, MP, UP)</strong> — Brand fortress; service network coverage positive; Swift and Alto still dominant</div><div class="sig-meta">Maruti brand loyalty 78% in rural surveys</div></div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <span>meltwater · Maruti Suzuki brand intelligence brief · Apr 16 – May 25, 2026</span>
+  <span>Data: Meltwater Mira · News + social · India · Human review required before activation</span>
+</footer>
+
+<script>
+// Meltwater brand palette for charts
+const MW = {
+  teal: '#28BBBB',
+  tealMedium: '#00A7A5',
+  tealDark: '#1C7070',
+  tealT1: '#A3DFDF',
+  tealT2: '#C0EBEB',
+  tealT3: '#E1EFF0',
+  orange: '#FF6221',
+  orangeMid: '#FFDDCC',
+  red: '#C13F11',
+  black: '#1A1A1A',
+  gray: '#F0F4F4',
+  textMuted: '#1C7070'
+};
+
+// ── VELOCITY CHART ──────────────────────────────
+const days = [];
+for (let i = 30; i >= 0; i--) {
+  const d = new Date(2026, 4, 25 - i);
+  days.push(d.getDate() + '/' + (d.getMonth() + 1));
+}
+const vel = [48,52,55,61,58,54,60,63,58,52,49,55,62,68,71,65,59,55,58,65,82,196,88,74,69,72,81,218,110,92,85];
+
+new Chart(document.getElementById('velocityChart'), {
+  type: 'bar',
+  data: {
+    labels: days,
+    datasets: [{
+      label: 'Articles',
+      data: vel,
+      backgroundColor: vel.map(v => v > 150 ? MW.red : v > 90 ? MW.orange : MW.teal),
+      borderWidth: 0,
+      borderRadius: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + ' articles' } } },
+    scales: {
+      x: { ticks: { font: { size: 10, family: 'Poppins' }, color: MW.textMuted, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }, grid: { display: false } },
+      y: { ticks: { font: { size: 10, family: 'Poppins' }, color: MW.textMuted }, grid: { color: 'rgba(28,112,112,0.06)' } }
+    }
+  }
+});
+
+// ── EV MONTHLY CHART ────────────────────────────
+new Chart(document.getElementById('evMonthlyChart'), {
+  type: 'line',
+  data: {
+    labels: ['Jan 2026', 'Feb 2026', 'Mar 2026', 'Apr 2026'],
+    datasets: [
+      { label: 'Tata Motors', data: [8410, 6002, 8685, 8507], borderColor: MW.tealDark, backgroundColor: 'rgba(28,112,112,0.10)', tension: 0.3, fill: true, pointRadius: 5, pointBackgroundColor: MW.tealDark, borderWidth: 2 },
+      { label: 'Mahindra', data: [4200, 3900, 5640, 5394], borderColor: MW.tealMedium, backgroundColor: 'transparent', tension: 0.3, fill: false, pointRadius: 4, pointBackgroundColor: MW.tealMedium, borderDash: [5, 3], borderWidth: 2 },
+      { label: 'Maruti e-Vitara', data: [null, null, 999, 1222], borderColor: MW.orange, backgroundColor: 'rgba(255,98,33,0.08)', tension: 0.3, fill: true, pointRadius: 5, pointBackgroundColor: MW.orange, borderWidth: 2, borderDash: [3, 2] }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: c => c.raw ? c.dataset.label + ': ' + c.raw.toLocaleString() + ' units' : 'No sales' } }
+    },
+    scales: {
+      x: { ticks: { font: { size: 11, family: 'Poppins' }, color: MW.textMuted }, grid: { display: false } },
+      y: { ticks: { font: { size: 10, family: 'Poppins' }, color: MW.textMuted, callback: v => v >= 1000 ? (v / 1000).toFixed(1) + 'K' : v }, grid: { color: 'rgba(28,112,112,0.05)' }, min: 0 }
+    }
+  }
+});
+
+// ── FORECAST CHART ──────────────────────────────
+const fDays = ['May 25','Jun 1','Jun 8','Jun 15','Jun 22','Jul 1','Jul 8','Jul 15','Jul 22','Aug 1','Aug 8','Aug 15'];
+const fObs  = [85, 92, null, null, null, null, null, null, null, null, null, null];
+const fProj = [null, 92, 148, 130, 115, 108, 102, 185, 140, 88, 75, 68];
+
+new Chart(document.getElementById('forecastChart'), {
+  type: 'line',
+  data: {
+    labels: fDays,
+    datasets: [
+      { label: 'Observed', data: fObs, borderColor: MW.tealDark, backgroundColor: 'rgba(28,112,112,0.10)', tension: 0.3, fill: true, pointRadius: 4, pointBackgroundColor: MW.tealDark, borderWidth: 2 },
+      { label: 'Projected', data: fProj, borderColor: MW.orange, backgroundColor: 'rgba(255,98,33,0.06)', tension: 0.35, fill: true, pointRadius: 3, pointBackgroundColor: MW.orange, borderDash: [5, 3], borderWidth: 2 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: c => c.raw ? c.dataset.label + ': ' + c.raw + ' articles/day' : '' } }
+    },
+    scales: {
+      x: { ticks: { font: { size: 10, family: 'Poppins' }, color: MW.textMuted, maxRotation: 30 }, grid: { display: false } },
+      y: { ticks: { font: { size: 10, family: 'Poppins' }, color: MW.textMuted }, grid: { color: 'rgba(28,112,112,0.05)' }, min: 0 }
+    }
+  }
+});
+
+// ── CHANNEL PIE ─────────────────────────────────
+new Chart(document.getElementById('channelChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Financial press', 'Auto specialist', 'Social media', 'General news'],
+    datasets: [{ data: [34, 28, 22, 16], backgroundColor: [MW.tealDark, MW.tealMedium, MW.orange, MW.tealT1], borderWidth: 2, borderColor: '#FFFFFF', hoverOffset: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '60%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.label + ': ' + c.raw + '%' } } }
+  }
+});
+
+// ── NAV ACTIVE STATE ────────────────────────────
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector('.nav-links a[href="#' + e.target.id + '"]');
+      if (active) active.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
